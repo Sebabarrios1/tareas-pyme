@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tareas Pyme</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Tareas Pyme</h1>
+    <span id="estado-api" class="pill">conectando…</span>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Nueva tarea</h2>
+      <form id="form-tarea">
+        <input name="titulo" placeholder="Título" maxlength="120" required>
+        <input name="responsable" placeholder="Responsable" maxlength="80">
+        <textarea name="descripcion" placeholder="Descripción (opcional)" rows="2"></textarea>
+        <button type="submit">Agregar</button>
+      </form>
+    </section>
+
+    <section class="tablero">
+      <div class="columna" data-estado="ToDo"><h2>ToDo <span class="n"></span></h2><ul></ul></div>
+      <div class="columna" data-estado="Doing"><h2>Doing <span class="n"></span></h2><ul></ul></div>
+      <div class="columna" data-estado="Done"><h2>Done <span class="n"></span></h2><ul></ul></div>
+    </section>
+
+    <section class="panel">
+      <h2>Reporte</h2>
+      <div id="reporte"></div>
+      <p class="links">
+        <a href="/api/reportes/tareas.csv">Descargar CSV</a> ·
+        <a href="/api/docs" target="_blank">Documentación de la API</a> ·
+        <a id="link-adminer" href="#" target="_blank">Adminer (base de datos)</a>
+      </p>
+    </section>
+  </main>
+
+  <footer id="pie"></footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+# CI/CD con GitHub Actions
+#  1) En cada push o pull request: levanta todo el stack con Docker Compose
+#     en una máquina limpia de GitHub, corre las pruebas y verifica la
+#     persistencia (es como "desplegar en otra computadora" automáticamente).
+#  2) En cada push a main: publica las imágenes en GitHub Container Registry.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Crear .env de prueba
+        run: cp .env.example .env
+
+      - name: Levantar el stack
+        run: docker compose up -d --build --wait
+
+      - name: Estado de los servicios
+        run: docker compose ps
+
+      - name: Pruebas de endpoints
+        run: ./scripts/smoke-test.sh http://localhost:8080/api
+
+      - name: Prueba de persistencia
+        run: |
+          curl -fsS -X POST http://localhost:8080/api/tareas \
+               -H 'Content-Type: application/json' -d '{"titulo":"persistencia-ci"}'
+          docker compose down
+          docker compose up -d --wait
+          curl -fsS http://localhost:8080/api/tareas | grep -q persistencia-ci
+          echo "Los datos sobrevivieron a docker compose down/up"
+
+      - name: Logs si algo falló
+        if: failure()
+        run: docker compose logs
+
+      - name: Apagar
+        if: always()
+        run: docker compose down -v
+
+  publicar:
+    needs: probar
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Nombre del dueño en minúsculas
+        run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+
+      - name: Construir y publicar imagen de la API
+        uses: docker/build-push-action@v6
+        with:
+          context: ./api
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER }}/tareas-pyme-api:latest
+            ghcr.io/${{ env.OWNER }}/tareas-pyme-api:${{ github.sha }}
+
+      - name: Construir y publicar imagen web
+        uses: docker/build-push-action@v6
+        with:
+          context: ./web
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER }}/tareas-pyme-web:latest
+            ghcr.io/${{ env.OWNER }}/tareas-pyme-web:${{ github.sha }}

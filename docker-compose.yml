@@ -1,0 +1,108 @@
+# =====================================================================
+#  Tareas Pyme — Mini plataforma web con persistencia
+#  Servicios: web (Nginx) -> api (FastAPI) -> db (PostgreSQL) + adminer
+#
+#  Uso:   cp .env.example .env      (y editar contraseñas)
+#         docker compose up -d --build
+#  Web:   http://localhost:8080     Adminer: http://localhost:8081
+# =====================================================================
+
+name: tareas-pyme
+
+services:
+
+  # ------------------------------------------------------------------
+  # Base de datos: imagen OFICIAL de PostgreSQL (variante alpine, liviana)
+  # ------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: America/Argentina/Buenos_Aires
+    volumes:
+      # Volumen con nombre: los datos sobreviven a "docker compose down"
+      # y a la recreación del contenedor. Sólo se borran con "down -v".
+      - db_data:/var/lib/postgresql/data
+      # Script que crea la tabla y carga datos de ejemplo (sólo 1ra vez).
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - backend
+    # Sin "ports": la base NO es accesible desde fuera de Docker.
+
+  # ------------------------------------------------------------------
+  # Backend API: imagen propia construida con api/Dockerfile
+  # ------------------------------------------------------------------
+  api:
+    build: ./api
+    # Si API_IMAGE apunta a GHCR, se puede hacer "docker compose pull"
+    # en otra computadora sin compilar nada.
+    image: ${API_IMAGE:-tareas-pyme-api:local}
+    restart: unless-stopped
+    environment:
+      DB_HOST: db            # nombre del servicio = hostname en la red Docker
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy   # espera a que Postgres acepte conexiones
+    networks:
+      - backend    # para hablar con la base
+      - frontend   # para que Nginx le pueda reenviar pedidos
+    # Tampoco publica puertos: se accede sólo a través de Nginx (/api).
+
+  # ------------------------------------------------------------------
+  # Frontend + proxy inverso: imagen propia construida con web/Dockerfile
+  # ------------------------------------------------------------------
+  web:
+    build: ./web
+    image: ${WEB_IMAGE:-tareas-pyme-web:local}
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - frontend
+
+  # ------------------------------------------------------------------
+  # Admin web de la base (opcional recomendado por la consigna)
+  # ------------------------------------------------------------------
+  adminer:
+    image: adminer:4.8.1
+    restart: unless-stopped
+    ports:
+      - "${ADMINER_PORT:-8081}:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend    # llega a la base
+      - frontend   # red no interna: necesaria para publicar su puerto
+
+# ---------------------------------------------------------------------
+# Redes: se separa la capa de datos de la capa expuesta.
+#  - backend es "internal": no tiene salida a Internet ni puertos
+#    publicados; sólo api y adminer pueden llegar a la base.
+# ---------------------------------------------------------------------
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true
+
+volumes:
+  db_data:

@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 900" width="1100" height="900" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f3a5f"/>
+    </marker>
+    <marker id="flechaGris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52606d"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="900" fill="#ffffff"/>
+  <text x="550" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2933">Tareas Pyme — Arquitectura del despliegue con Docker Compose</text>
+
+  <!-- ================= Flujo GitHub ================= -->
+  <text x="40" y="78" font-size="14" font-weight="700" fill="#52606d">1. CÓDIGO Y ENTREGA (GitHub)</text>
+  <g font-size="13" fill="#1f2933" text-anchor="middle">
+    <rect x="40" y="90" width="170" height="58" rx="8" fill="#f4f5f7" stroke="#9aa5b1"/>
+    <text x="125" y="114" font-weight="700">PC de desarrollo</text>
+    <text x="125" y="133">git push</text>
+
+    <rect x="270" y="90" width="170" height="58" rx="8" fill="#f4f5f7" stroke="#9aa5b1"/>
+    <text x="355" y="114" font-weight="700">Repositorio GitHub</text>
+    <text x="355" y="133">Dockerfiles + compose</text>
+
+    <rect x="500" y="90" width="200" height="58" rx="8" fill="#f4f5f7" stroke="#9aa5b1"/>
+    <text x="600" y="114" font-weight="700">GitHub Actions (CI)</text>
+    <text x="600" y="133">compose up + pruebas</text>
+
+    <rect x="760" y="90" width="150" height="58" rx="8" fill="#f4f5f7" stroke="#9aa5b1"/>
+    <text x="835" y="114" font-weight="700">GHCR</text>
+    <text x="835" y="133">imágenes api / web</text>
+
+    <rect x="760" y="170" width="300" height="46" rx="8" fill="#e6f4ea" stroke="#2f855a"/>
+    <text x="910" y="198" font-weight="700">Otra PC: git clone → docker compose up</text>
+  </g>
+  <g stroke="#52606d" stroke-width="1.6" fill="none" marker-end="url(#flechaGris)">
+    <line x1="210" y1="119" x2="266" y2="119"/>
+    <line x1="440" y1="119" x2="496" y2="119"/>
+    <line x1="700" y1="119" x2="756" y2="119"/>
+    <path d="M355,148 V193 H756"/>
+    <line x1="835" y1="148" x2="835" y2="166"/>
+  </g>
+  <text x="560" y="186" font-size="11" fill="#52606d" text-anchor="middle">git clone</text>
+  <text x="845" y="161" font-size="11" fill="#52606d">pull (opcional)</text>
+
+  <!-- ================= Host Docker ================= -->
+  <text x="40" y="262" font-size="14" font-weight="700" fill="#52606d">2. EJECUCIÓN (cualquier PC con Docker)</text>
+
+  <!-- Usuario -->
+  <g text-anchor="middle" font-size="13" fill="#1f2933">
+    <circle cx="95" cy="385" r="18" fill="#cbd2d9"/>
+    <path d="M60,440 Q95,400 130,440 Z" fill="#cbd2d9"/>
+    <text x="95" y="465" font-weight="700">Empleado</text>
+    <text x="95" y="482">navegador</text>
+  </g>
+
+  <rect x="190" y="275" width="880" height="600" rx="12" fill="#fbfcfd" stroke="#1f3a5f" stroke-width="2"/>
+  <text x="210" y="300" font-size="14" font-weight="700" fill="#1f3a5f">Host Docker  ·  proyecto "tareas-pyme"</text>
+
+  <!-- Red frontend -->
+  <rect x="215" y="315" width="830" height="215" rx="10" fill="#e8f1fb" stroke="#4a90d9" stroke-dasharray="6 4"/>
+  <text x="230" y="337" font-size="13" font-weight="700" fill="#2b6cb0">red "frontend" (bridge)</text>
+
+  <!-- Red backend -->
+  <rect x="215" y="545" width="830" height="315" rx="10" fill="#fdf1e4" stroke="#dd8a2e" stroke-dasharray="6 4"/>
+  <text x="230" y="567" font-size="13" font-weight="700" fill="#b7651b">red "backend" (bridge, internal)</text>
+  <text x="230" y="584" font-size="11.5" fill="#b7651b">sin Internet ni puertos publicados</text>
+
+  <!-- web -->
+  <g font-size="12.5" fill="#1f2933">
+    <rect x="245" y="355" width="230" height="100" rx="8" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.8"/>
+    <text x="360" y="380" text-anchor="middle" font-size="15" font-weight="700">web</text>
+    <text x="360" y="400" text-anchor="middle">Nginx (imagen propia)</text>
+    <text x="360" y="418" text-anchor="middle">nginx:1.27-alpine</text>
+    <text x="360" y="438" text-anchor="middle">HTML/JS + proxy /api</text>
+  </g>
+
+  <!-- api (cruza ambas redes) -->
+  <g font-size="12.5" fill="#1f2933">
+    <rect x="555" y="470" width="230" height="130" rx="8" fill="#ffffff" stroke="#1f3a5f" stroke-width="2.2"/>
+    <text x="670" y="495" text-anchor="middle" font-size="15" font-weight="700">api</text>
+    <text x="670" y="515" text-anchor="middle">FastAPI (imagen propia)</text>
+    <text x="670" y="533" text-anchor="middle">python:3.12-slim · multi-stage</text>
+    <text x="670" y="551" text-anchor="middle">:8000 (no publicado)</text>
+    <text x="670" y="569" text-anchor="middle">/tareas · /reportes · /health</text>
+    <text x="670" y="587" text-anchor="middle" fill="#52606d" font-size="11">usuario no-root · healthcheck</text>
+  </g>
+
+  <!-- adminer (cruza ambas redes) -->
+  <g font-size="12.5" fill="#1f2933">
+    <rect x="830" y="470" width="190" height="110" rx="8" fill="#ffffff" stroke="#6b46c1" stroke-width="1.8"/>
+    <text x="925" y="495" text-anchor="middle" font-size="15" font-weight="700">adminer</text>
+    <text x="925" y="515" text-anchor="middle">adminer:4.8.1 (oficial)</text>
+    <text x="925" y="533" text-anchor="middle">admin web de la base</text>
+    <text x="925" y="551" text-anchor="middle">:8080 interno</text>
+  </g>
+
+  <!-- db -->
+  <g font-size="12.5" fill="#1f2933">
+    <rect x="555" y="680" width="230" height="110" rx="8" fill="#ffffff" stroke="#b7651b" stroke-width="1.8"/>
+    <text x="670" y="705" text-anchor="middle" font-size="15" font-weight="700">db</text>
+    <text x="670" y="725" text-anchor="middle">postgres:16-alpine (oficial)</text>
+    <text x="670" y="743" text-anchor="middle">:5432 (no publicado)</text>
+    <text x="670" y="761" text-anchor="middle">healthcheck pg_isready</text>
+  </g>
+
+  <!-- volumen -->
+  <g font-size="12.5" fill="#1f2933" text-anchor="middle">
+    <path d="M845,705 v70 a80,14 0 0 0 160,0 v-70" fill="#fff7e0" stroke="#b7651b" stroke-width="1.8"/>
+    <ellipse cx="925" cy="705" rx="80" ry="14" fill="#fff1c9" stroke="#b7651b" stroke-width="1.8"/>
+    <text x="925" y="740" font-weight="700">volumen db_data</text>
+    <text x="925" y="758" font-size="11">/var/lib/postgresql/data</text>
+    <text x="925" y="808" font-size="11" fill="#52606d">sobrevive a docker compose down</text>
+  </g>
+
+  <!-- init.sql -->
+  <g font-size="12" fill="#1f2933" text-anchor="middle">
+    <rect x="250" y="695" width="220" height="80" rx="6" fill="#ffffff" stroke="#9aa5b1" stroke-dasharray="4 3"/>
+    <text x="360" y="720" font-weight="700">db/init.sql</text>
+    <text x="360" y="738">bind mount (solo lectura)</text>
+    <text x="360" y="756">crea tabla + datos (1ra vez)</text>
+  </g>
+
+  <!-- Flechas -->
+  <g stroke="#1f3a5f" stroke-width="2" fill="none" marker-end="url(#flecha)">
+    <!-- usuario -> web -->
+    <line x1="135" y1="405" x2="241" y2="405"/>
+    <!-- usuario -> adminer -->
+    <path d="M115,370 V343 H1035 V525 H1024"/>
+    <!-- web -> api -->
+    <path d="M475,425 H520 V535 H551"/>
+    <!-- api -> db -->
+    <line x1="670" y1="600" x2="670" y2="676"/>
+    <!-- adminer -> db -->
+    <path d="M925,580 V640 H740 V676"/>
+  </g>
+  <g stroke="#b7651b" stroke-width="2" fill="none" stroke-dasharray="5 4">
+    <line x1="785" y1="740" x2="843" y2="740"/>
+    <line x1="470" y1="735" x2="553" y2="735"/>
+  </g>
+
+  <!-- Etiquetas de flechas -->
+  <g font-size="11.5" fill="#1f3a5f" font-weight="600">
+    <rect x="145" y="410" width="88" height="34" rx="4" fill="#ffffff" stroke="#1f3a5f"/>
+    <text x="189" y="424" text-anchor="middle">localhost</text>
+    <text x="189" y="438" text-anchor="middle">:8080 → :80</text>
+    <rect x="610" y="351" width="168" height="20" rx="4" fill="#ffffff" stroke="#6b46c1"/>
+    <text x="694" y="365" text-anchor="middle" fill="#6b46c1">localhost:8081 → adminer</text>
+    <text x="512" y="485" fill="#1f3a5f" text-anchor="end">/api/* →</text>
+    <text x="512" y="500" fill="#1f3a5f" text-anchor="end">http://api:8000</text>
+    <text x="662" y="645" fill="#b7651b" text-anchor="end">SQL (db:5432)</text>
+    <text x="760" y="632" fill="#6b46c1">SQL</text>
+  </g>
+
+  <!-- Leyenda -->
+  <g font-size="11.5" fill="#52606d">
+    <text x="230" y="835">— flecha continua: tráfico de red</text>
+    <text x="470" y="835">- - - punteada naranja: almacenamiento montado</text>
+    <text x="230" y="853">Servicios que cruzan ambas redes (api, adminer) son los únicos que llegan a la base. La base nunca se expone al host.</text>
+  </g>
+</svg>
